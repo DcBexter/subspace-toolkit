@@ -6,6 +6,7 @@ mod inject;
 mod legacy;
 mod permanent;
 mod settings;
+mod update;
 
 use eframe::egui;
 use game::{CameraState, GameError, GameSession, MAX_LIMIT};
@@ -34,6 +35,7 @@ type InstallationResult = Result<Option<InstalledMod>, GameError>;
 
 struct Toolkit {
     controller: Controller,
+    updater: update::Updater,
     show_mods: bool,
 }
 
@@ -85,6 +87,7 @@ impl Toolkit {
         controller.modify_permanent(PermanentAction::Inspect, ctx);
         Self {
             controller,
+            updater: update::Updater::start(ctx),
             show_mods: false,
         }
     }
@@ -468,6 +471,9 @@ impl Controller {
 impl eframe::App for Toolkit {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.controller.tick(ctx);
+        if self.updater.poll() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -703,6 +709,32 @@ impl eframe::App for Toolkit {
                     {
                         ui.colored_label(egui::Color32::from_rgb(255, 170, 155), error);
                     }
+                    if let Some(release) = &self.updater.available {
+                        let label = controller
+                            .catalog
+                            .format("update_install", &[("version", release.version.clone())]);
+                        ui.horizontal(|ui| {
+                            let busy = self.updater.installing();
+                            if ui
+                                .add_enabled(idle && !busy, egui::Button::new(label))
+                                .clicked()
+                            {
+                                self.updater.install(ui.ctx());
+                            }
+                            if busy {
+                                ui.spinner();
+                                ui.label(controller.catalog.text("update_running"));
+                            }
+                        });
+                    }
+                    if let Some(detail) = &self.updater.error {
+                        ui.colored_label(
+                            egui::Color32::LIGHT_RED,
+                            controller
+                                .catalog
+                                .format("update_failed", &[("detail", detail.clone())]),
+                        );
+                    }
                     if controller.close_failed {
                         ui.label(controller.catalog.text("close_warning"));
                         if ui.button(controller.catalog.text("close_anyway")).clicked() {
@@ -717,7 +749,7 @@ impl eframe::App for Toolkit {
 
 fn main() -> eframe::Result {
     eframe::run_native(
-        "Subspace Toolkit",
+        concat!("Subspace Toolkit ", env!("CARGO_PKG_VERSION")),
         eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
                 .with_inner_size([480.0, 390.0])

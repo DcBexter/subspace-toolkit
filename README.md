@@ -24,6 +24,8 @@ Mehr Überblick in **Star Trek: Outposts Unknown**. Für Windows, auf Deutsch un
 
 **Permanent:** Spiel vor erster Installation oder Mod-Update schließen, **Permanent speichern** drücken. Danach wirken Einstellungen auch ohne Toolkit. Spielordner bei Bedarf über **Spielordner…** auswählen.
 
+**Update:** Ab Version 0.1.3 sucht das Toolkit beim Start nach einer neuen Version und bietet sie unten im Fenster an. Installiert wird erst nach einem Klick, Spiel vorher schließen. Danach bei dauerhafter Nutzung erneut **Permanent speichern** drücken.
+
 **Reset:** Gespeicherte Einstellungen entfernen, Mods ausschalten, Originalwerte wiederherstellen. Loader bleibt für weitere Nutzung installiert. Sprachauswahl oben rechts; Spielverbindung automatisch.
 
 Getestet mit Spielbuild **273416**. Unabhängiges Fan-Projekt; nach Spielupdates kann Anpassung nötig sein.

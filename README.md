@@ -1,5 +1,10 @@
 # 🖖 Subspace Toolkit
 
+[![Version](https://img.shields.io/github/v/release/DcBexter/subspace-toolkit?include_prereleases&label=Version)](../../releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/DcBexter/subspace-toolkit/ci.yml?branch=main&label=Build)](../../actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/DcBexter/subspace-toolkit/total?label=Downloads)](../../releases)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-unterst%C3%BCtzen-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/DcBexter)
+
 Mehr Überblick in **Star Trek: Outposts Unknown**. Für Windows, auf Deutsch und Englisch.
 
 ## [⬇ Download & Releases](https://github.com/DcBexter/subspace-toolkit/releases)

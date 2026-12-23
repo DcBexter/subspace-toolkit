@@ -1,20 +1,21 @@
-# 🖖 Subspace Toolkit
+<h1 align="center">🖖 Subspace Toolkit</h1>
 
-[![Version](https://img.shields.io/github/v/release/DcBexter/subspace-toolkit?label=Version)](https://github.com/DcBexter/subspace-toolkit/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/DcBexter/subspace-toolkit/ci.yml?branch=main&label=Build)](https://github.com/DcBexter/subspace-toolkit/actions/workflows/ci.yml)
-[![Sicherheit](https://img.shields.io/github/actions/workflow/status/DcBexter/subspace-toolkit/codeql.yml?branch=main&label=Sicherheit)](https://github.com/DcBexter/subspace-toolkit/actions/workflows/codeql.yml)
-[![Downloads](https://img.shields.io/github/downloads/DcBexter/subspace-toolkit/total?label=Downloads)](https://github.com/DcBexter/subspace-toolkit/releases)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-unterst%C3%BCtzen-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/DcBexter)
+<p align="center">
+<a href="https://github.com/DcBexter/subspace-toolkit/releases/latest"><img src="https://img.shields.io/github/v/release/DcBexter/subspace-toolkit?label=Version" alt="Version"></a>
+<a href="https://github.com/DcBexter/subspace-toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DcBexter/subspace-toolkit/ci.yml?branch=main&amp;label=Build" alt="Build"></a>
+<a href="https://github.com/DcBexter/subspace-toolkit/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/DcBexter/subspace-toolkit/codeql.yml?branch=main&amp;label=Sicherheit" alt="Sicherheit"></a>
+<a href="https://github.com/DcBexter/subspace-toolkit/releases"><img src="https://img.shields.io/github/downloads/DcBexter/subspace-toolkit/total?label=Downloads" alt="Downloads"></a>
+<a href="https://ko-fi.com/DcBexter"><img src="https://img.shields.io/badge/Ko--fi-unterst%C3%BCtzen-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+</p>
 
-**Mehr Überblick in Star Trek: Outposts Unknown**
+<p align="center"><b>Mehr Überblick in Star Trek: Outposts Unknown</b><br>
+Für Windows, auf Deutsch und Englisch, kostenlos und ohne Anmeldung</p>
 
 - Weiter herauszoomen, bis Abstand 1000
 - Kamera mit Maus und WASD schneller oder langsamer bewegen
 - Ressourcen in **Anfragen und Nachschub** hervorheben, wenn die Maus darauf zeigt
 - Mit **Umschalt** mehrere gleiche Gebäude nacheinander bauen
 - Alle Gebäude verschieben
-
-Für Windows, auf Deutsch und Englisch. Kostenlos und ohne Anmeldung.
 
 ## Herunterladen
 

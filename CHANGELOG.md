@@ -6,3 +6,4 @@ neuesten Version, die Release-Seite zeigt sie auch. Neueste Version zuerst, je e
 ## 0.1.4
 
 - **Wissen, was neu ist:** Vor einem Update zeigt das Toolkit, was sich seit deiner Version geändert hat.
+- **Neues Logo:** Das Toolkit hat jetzt ein eigenes Symbol im Fenster, in der Taskleiste und im Explorer.

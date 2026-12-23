@@ -10,7 +10,8 @@ use std::{
     time::Duration,
 };
 
-const LATEST: &str = "https://api.github.com/repos/DcBexter/subspace-toolkit/releases/latest";
+const RELEASES: &str =
+    "https://api.github.com/repos/DcBexter/subspace-toolkit/releases?per_page=100";
 const EXE: &str = "subspace-toolkit.exe";
 /// Working folder next to the program, so every move stays on the same drive.
 const WORK: &str = ".update";
@@ -18,6 +19,8 @@ const WORK: &str = ".update";
 #[derive(Clone, Debug, PartialEq)]
 pub struct Release {
     pub version: String,
+    /// Version and notes of every release above the running one, newest first.
+    pub changes: Vec<(String, String)>,
     url: String,
     sha256: String,
 }
@@ -39,7 +42,7 @@ impl Updater {
             if let Ok(folder) = folder() {
                 remove_work(&folder);
             }
-            let _ = sender.send(download(LATEST, 1).ok().and_then(|data| newer(&data)));
+            let _ = sender.send(download(RELEASES, 1).ok().and_then(|data| newer(&data)));
             ctx.request_repaint();
         });
         Self {
@@ -124,11 +127,19 @@ fn parse(version: &str) -> Option<[u32; 3]> {
 }
 
 fn newer(json: &[u8]) -> Option<Release> {
-    let release: serde_json::Value = serde_json::from_slice(json).ok()?;
-    let version = release["tag_name"].as_str()?.strip_prefix('v')?;
-    if parse(version)? <= parse(env!("CARGO_PKG_VERSION"))? {
-        return None;
-    }
+    let releases: Vec<serde_json::Value> = serde_json::from_slice(json).ok()?;
+    let current = parse(env!("CARGO_PKG_VERSION"))?;
+    let mut newer: Vec<_> = releases
+        .iter()
+        .filter(|release| release["draft"] != true && release["prerelease"] != true)
+        .filter_map(|release| {
+            let version = release["tag_name"].as_str()?.strip_prefix('v')?;
+            Some((parse(version)?, version, release))
+        })
+        .filter(|(number, ..)| *number > current)
+        .collect();
+    newer.sort_by_key(|(number, ..)| std::cmp::Reverse(*number));
+    let (_, version, release) = *newer.first()?;
     let name = format!("SubspaceToolkit-{version}-windows-x64.zip");
     let asset = release["assets"]
         .as_array()?
@@ -136,6 +147,13 @@ fn newer(json: &[u8]) -> Option<Release> {
         .find(|asset| asset["name"] == *name)?;
     Some(Release {
         version: version.into(),
+        changes: newer
+            .iter()
+            .map(|(_, version, release)| {
+                let notes = release["body"].as_str().unwrap_or_default();
+                (version.to_string(), notes.to_owned())
+            })
+            .collect(),
         url: asset["browser_download_url"].as_str()?.into(),
         // GitHub calculates it on upload.
         sha256: asset["digest"].as_str()?.strip_prefix("sha256:")?.into(),
@@ -248,35 +266,45 @@ fn remove_work(folder: &Path) {
 mod tests {
     use super::*;
 
-    fn release(tag: &str, digest: &str) -> Vec<u8> {
+    fn release(tag: &str, digest: &str) -> serde_json::Value {
         let version = tag.trim_start_matches('v');
-        serde_json::json!({"tag_name": tag, "assets": [
+        serde_json::json!({"tag_name": tag, "body": format!("- {tag}"), "assets": [
             {"name": "SHA256SUMS.txt", "browser_download_url": "https://x/s", "digest": digest},
             {"name": format!("SubspaceToolkit-{version}-windows-x64.zip"),
              "browser_download_url": "https://x/z", "digest": digest},
         ]})
-        .to_string()
-        .into_bytes()
+    }
+
+    fn found(releases: &[serde_json::Value]) -> Option<Release> {
+        newer(&serde_json::to_vec(releases).unwrap())
     }
 
     #[test]
     fn only_newer_versions_with_checksum_are_offered() {
-        let found = newer(&release("v99.10.0", "sha256:ab")).unwrap();
-        assert_eq!(
-            (
-                found.version.as_str(),
-                found.url.as_str(),
-                found.sha256.as_str()
-            ),
-            ("99.10.0", "https://x/z", "ab")
-        );
+        let update = found(&[release("v99.10.0", "sha256:ab")]).unwrap();
+        assert_eq!(update.version, "99.10.0");
+        assert_eq!((&*update.url, &*update.sha256), ("https://x/z", "ab"));
         assert!(parse("1.10.0") > parse("1.9.9"));
         let current = concat!("v", env!("CARGO_PKG_VERSION"));
         for tag in [current, "v0.0.1", "v99.0", "v99.0.0-beta", "99.0.0"] {
-            assert_eq!(newer(&release(tag, "sha256:ab")), None, "{tag}");
+            assert_eq!(found(&[release(tag, "sha256:ab")]), None, "{tag}");
         }
-        assert_eq!(newer(&release("v99.0.0", "md5:ab")), None);
+        assert_eq!(found(&[release("v99.0.0", "md5:ab")]), None);
         assert_eq!(newer(b"<html>"), None);
+    }
+
+    #[test]
+    fn changes_cover_the_versions_above_the_running_one() {
+        let current = concat!("v", env!("CARGO_PKG_VERSION"));
+        let mut all = [
+            "v0.0.1", current, "v99.0.0", "v99.10.0", "v99.2.0", "v99.11.0",
+        ]
+        .map(|tag| release(tag, "sha256:ab"));
+        all[5]["draft"] = true.into();
+        let update = found(&all).unwrap();
+        let expected = ["99.10.0", "99.2.0", "99.0.0"].map(|v| (v.to_owned(), format!("- v{v}")));
+        assert_eq!(update.version, "99.10.0");
+        assert_eq!(update.changes, expected);
     }
 
     fn fixture(name: &str) -> (PathBuf, PathBuf, PathBuf) {

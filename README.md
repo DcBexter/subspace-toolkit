@@ -21,7 +21,7 @@ Für Windows, auf Deutsch und Englisch. Kostenlos und ohne Anmeldung.
 1. Die ZIP-Datei der [neuesten Version](https://github.com/DcBexter/subspace-toolkit/releases/latest) herunterladen und vollständig entpacken.
 2. `subspace-toolkit.exe` starten. Warnt Windows vorher: „Weitere Informationen“ → „Trotzdem ausführen“.
 
-**Updates:** Gibt es eine neue Version, erscheint unten im Fenster ein Knopf. Vorher das Spiel schließen. Das geht ab Version 0.1.3, ältere Versionen bitte einmal von Hand ersetzen.
+**Updates:** Gibt es eine neue Version, erscheint unten im Fenster ein Knopf. Er zeigt, was neu ist, und installiert auf Wunsch. Vorher das Spiel schließen. Das geht ab Version 0.1.3, ältere Versionen bitte einmal von Hand ersetzen.
 
 ## So geht’s
 

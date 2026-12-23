@@ -4,6 +4,7 @@ mod game;
 mod i18n;
 mod inject;
 mod legacy;
+mod notes;
 mod permanent;
 mod settings;
 mod update;
@@ -36,6 +37,7 @@ type InstallationResult = Result<Option<InstalledMod>, GameError>;
 struct Toolkit {
     controller: Controller,
     updater: update::Updater,
+    show_update: bool,
     show_mods: bool,
 }
 
@@ -88,6 +90,7 @@ impl Toolkit {
         Self {
             controller,
             updater: update::Updater::start(ctx),
+            show_update: false,
             show_mods: false,
         }
     }
@@ -712,28 +715,8 @@ impl eframe::App for Toolkit {
                     if let Some(release) = &self.updater.available {
                         let label = controller
                             .catalog
-                            .format("update_install", &[("version", release.version.clone())]);
-                        ui.horizontal(|ui| {
-                            let busy = self.updater.installing();
-                            if ui
-                                .add_enabled(idle && !busy, egui::Button::new(label))
-                                .clicked()
-                            {
-                                self.updater.install(ui.ctx());
-                            }
-                            if busy {
-                                ui.spinner();
-                                ui.label(controller.catalog.text("update_running"));
-                            }
-                        });
-                    }
-                    if let Some(detail) = &self.updater.error {
-                        ui.colored_label(
-                            egui::Color32::LIGHT_RED,
-                            controller
-                                .catalog
-                                .format("update_failed", &[("detail", detail.clone())]),
-                        );
+                            .format("update_available", &[("version", release.version.clone())]);
+                        self.show_update |= ui.button(label).clicked();
                     }
                     if controller.close_failed {
                         ui.label(controller.catalog.text("close_warning"));
@@ -742,9 +725,60 @@ impl eframe::App for Toolkit {
                             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
                         }
                     }
+                    if self.show_update {
+                        self.show_update =
+                            update_dialog(ui.ctx(), &mut self.updater, &controller.catalog, idle);
+                    }
                 });
             });
     }
+}
+
+/// What changed since the running version, with the choice to install. Returns false once closed.
+fn update_dialog(
+    ctx: &egui::Context,
+    updater: &mut update::Updater,
+    catalog: &Catalog,
+    idle: bool,
+) -> bool {
+    let Some(release) = updater.available.clone() else {
+        return false;
+    };
+    let busy = updater.installing();
+    let version = |key, version: &str| catalog.format(key, &[("version", version.to_owned())]);
+    let dialog = egui::Modal::new(egui::Id::unique("update")).show(ctx, |ui| {
+        ui.set_width(380.0);
+        ui.strong(version("update_changes", env!("CARGO_PKG_VERSION")));
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            egui::ScrollArea::vertical()
+                .max_height(150.0)
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    for (number, text) in &release.changes {
+                        ui.strong(version("update_version", number));
+                        notes::show(ui, text);
+                    }
+                });
+        });
+        if let Some(detail) = &updater.error {
+            let text = catalog.format("update_failed", &[("detail", detail.clone())]);
+            ui.colored_label(egui::Color32::LIGHT_RED, text);
+        }
+        ui.horizontal(|ui| {
+            let install = egui::Button::new(version("update_install", &release.version));
+            if ui.add_enabled(idle && !busy, install).clicked() {
+                updater.install(ui.ctx());
+            }
+            if busy {
+                ui.spinner();
+                ui.label(catalog.text("update_running"));
+                return false;
+            }
+            ui.button(catalog.text("update_later")).clicked()
+        })
+        .inner
+    });
+    busy || !(dialog.inner || dialog.should_close())
 }
 
 fn main() -> eframe::Result {

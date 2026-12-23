@@ -1,33 +1,44 @@
 # 🖖 Subspace Toolkit
 
-[![Version](https://img.shields.io/github/v/release/DcBexter/subspace-toolkit?include_prereleases&label=Version)](../../releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/DcBexter/subspace-toolkit/ci.yml?branch=main&label=Build)](../../actions/workflows/ci.yml)
-[![Downloads](https://img.shields.io/github/downloads/DcBexter/subspace-toolkit/total?label=Downloads)](../../releases)
+[![Version](https://img.shields.io/github/v/release/DcBexter/subspace-toolkit?label=Version)](https://github.com/DcBexter/subspace-toolkit/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/DcBexter/subspace-toolkit/ci.yml?branch=main&label=Build)](https://github.com/DcBexter/subspace-toolkit/actions/workflows/ci.yml)
+[![Sicherheit](https://img.shields.io/github/actions/workflow/status/DcBexter/subspace-toolkit/codeql.yml?branch=main&label=Sicherheit)](https://github.com/DcBexter/subspace-toolkit/actions/workflows/codeql.yml)
+[![Downloads](https://img.shields.io/github/downloads/DcBexter/subspace-toolkit/total?label=Downloads)](https://github.com/DcBexter/subspace-toolkit/releases)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-unterst%C3%BCtzen-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/DcBexter)
 
-Mehr Überblick in **Star Trek: Outposts Unknown**. Für Windows, auf Deutsch und Englisch.
+**Mehr Überblick in Star Trek: Outposts Unknown**
 
-## [⬇ Download & Releases](https://github.com/DcBexter/subspace-toolkit/releases)
+- Weiter herauszoomen, bis Abstand 1000
+- Kamera mit Maus und WASD schneller oder langsamer bewegen
+- Ressourcen in **Anfragen und Nachschub** hervorheben, wenn die Maus darauf zeigt
+- Mit **Umschalt** mehrere gleiche Gebäude nacheinander bauen
+- Alle Gebäude verschieben
 
-- Weiter herauszoomen, bis Abstand **1000**.
-- Kamerageschwindigkeit für Maus und WASD einstellen.
-- Ressourcen bei Mouseover in **Anfragen und Nachschub** hervorheben.
-- Mit **Shift** mehrere gleiche Gebäude nacheinander platzieren.
-- **Alle Gebäude bewegen** freischalten – Bauplatzregeln gelten weiterhin.
+Für Windows, auf Deutsch und Englisch. Kostenlos und ohne Anmeldung.
 
-## So funktioniert’s
+## Herunterladen
 
-1. ZIP vollständig entpacken, `subspace-toolkit.exe` starten.
-2. Spiel starten und Einstellungen wählen. Verbindung erfolgt automatisch.
+1. Die ZIP-Datei der [neuesten Version](https://github.com/DcBexter/subspace-toolkit/releases/latest) herunterladen und vollständig entpacken.
+2. `subspace-toolkit.exe` starten. Warnt Windows vorher: „Weitere Informationen“ → „Trotzdem ausführen“.
 
-**Trainer:** Funktioniert auch ohne installierte Mod im bereits laufenden Spiel. Toolkit geöffnet lassen; beim Schließen gelten wieder gespeicherte Werte, sonst Originalwerte. Erste Verbindung braucht etwas länger.
+**Updates:** Gibt es eine neue Version, erscheint unten im Fenster ein Knopf. Vorher das Spiel schließen. Das geht ab Version 0.1.3, ältere Versionen bitte einmal von Hand ersetzen.
 
-**Permanent:** Spiel vor erster Installation oder Mod-Update schließen, **Permanent speichern** drücken. Danach wirken Einstellungen auch ohne Toolkit. Spielordner bei Bedarf über **Spielordner…** auswählen.
+## So geht’s
 
-**Update:** Ab Version 0.1.3 sucht das Toolkit beim Start nach einer neuen Version und bietet sie unten im Fenster an. Installiert wird erst nach einem Klick, Spiel vorher schließen. Danach bei dauerhafter Nutzung erneut **Permanent speichern** drücken.
+1. Spiel starten. Das Toolkit verbindet sich von selbst, beim ersten Mal dauert es etwas länger.
+2. Einstellungen wählen. Sie gelten, solange das Toolkit geöffnet ist.
 
-**Reset:** Gespeicherte Einstellungen entfernen, Mods ausschalten, Originalwerte wiederherstellen. Loader bleibt für weitere Nutzung installiert. Sprachauswahl oben rechts; Spielverbindung automatisch.
+**Dauerhaft behalten:** Spiel schließen und auf **Permanent speichern** klicken. Danach wirken die Einstellungen auch ohne Toolkit. Nach einem Update des Toolkits einmal wiederholen.
 
-Getestet mit Spielbuild **273416**. Unabhängiges Fan-Projekt; nach Spielupdates kann Anpassung nötig sein.
+**Rückgängig machen:** **Zurücksetzen** löscht die gespeicherten Einstellungen und schaltet die Mods aus.
 
-[Problem melden](https://github.com/DcBexter/subspace-toolkit/issues) · [Für Entwickler](https://github.com/DcBexter/subspace-toolkit/blob/main/docs/DEVELOPMENT.md)
+## Gut zu wissen
+
+- **Spiel nicht gefunden?** Den Ordner über **Spielordner…** auswählen.
+- **Spielversion:** Getestet mit Build 273416. Nach einem Update des Spiels kann eine Anpassung nötig sein.
+- **Datenschutz:** Ins Internet geht das Toolkit nur, um bei GitHub nach Updates zu suchen.
+- Unabhängiges Fan-Projekt.
+
+---
+
+[Fehler melden](https://github.com/DcBexter/subspace-toolkit/issues) · [Für Entwickler](https://github.com/DcBexter/subspace-toolkit/blob/main/docs/DEVELOPMENT.md)

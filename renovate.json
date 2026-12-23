@@ -26,16 +26,6 @@
   },
   "rebaseWhen": "behind-base-branch",
   "labels": ["dependencies"],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
-      "matchStrings": [
-        "cargo install (?<depName>cargo-audit) --locked --version (?<currentValue>[^\\s]+)"
-      ],
-      "datasourceTemplate": "crate"
-    }
-  ],
   "packageRules": [
     {
       "description": "One PR for all non-major updates to save CI runs",

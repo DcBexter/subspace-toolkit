@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
   schedule:
@@ -60,7 +61,8 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           foreach ($release in @(
             @{version='0.1.0'; hash='52d3624c4e9322296c2f3517161b8b14d1e8a0038c799bedb65d0af73b3a9e34'},
-            @{version='0.1.1'; hash='514f6d707a1385fc1ae794357d80a074afb80c9b8e09fab1e2c2948d07ce4948'}
+            @{version='0.1.1'; hash='514f6d707a1385fc1ae794357d80a074afb80c9b8e09fab1e2c2948d07ce4948'},
+            @{version='0.1.2'; hash='be4d550daaac484878ae32328e3a71fcefadd6774878f3b420a7724c7352efd5'}
           )) {
             $version = $release.version
             $previous = "dist/downloads/SubspaceToolkit-$version-windows-x64.zip"
@@ -90,6 +92,32 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, audit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag matches the program version
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: SubspaceToolkit-windows-x64
+          path: package
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip="SubspaceToolkit-${GITHUB_REF_NAME#v}-windows-x64.zip"
+          (cd package && tr -d '\r' < SHA256SUMS.txt | sha256sum --check --quiet && zip -qr "../$zip" .)
+          sha256sum "$zip" > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" "$zip" SHA256SUMS.txt --verify-tag --title "Subspace Toolkit $GITHUB_REF_NAME" --generate-notes
 
   codeql:
     name: CodeQL (${{ matrix.language }})

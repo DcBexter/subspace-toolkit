@@ -29,6 +29,9 @@ jobs:
         with:
           persist-credentials: false
       # The preinstalled toolchain changes with the runner image and is part of the cache key.
+      # Windows short names such as AWS-LC~2.0 change whenever the crates are unpacked. aws-lc-sys remembers
+      # them and would be compiled again in every run.
+      - run: 'fsutil 8dot3name set C: 1'
       - name: Install pinned Rust toolchain
         run: |
           rustup toolchain uninstall stable
@@ -54,6 +57,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Windows short names such as AWS-LC~2.0 change whenever the crates are unpacked. aws-lc-sys remembers
+      # them and would be compiled again in every run.
+      - run: 'fsutil 8dot3name set C: 1'
       - name: Install pinned Rust toolchain
         run: |
           rustup toolchain uninstall stable

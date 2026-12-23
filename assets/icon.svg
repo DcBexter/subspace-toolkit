@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Subspace Toolkit</title>
+  <rect width="512" height="512" rx="112" fill="#0a0c16"/>
+  <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="#ff9c40" stroke-opacity="0.28" stroke-width="4"/>
+  <!-- LCARS swept elbow -->
+  <rect x="58" y="58" width="90" height="278" rx="44" fill="#ff9c3e"/>
+  <rect x="58" y="58" width="376" height="70" rx="35" fill="#ff9c3e"/>
+  <rect x="148" y="128" width="306" height="326" rx="38" fill="#0a0c16"/>
+  <rect x="58" y="354" width="90" height="90" rx="24" fill="#c28aff"/>
+  <rect x="314" y="58" width="12" height="70" fill="#0a0c16"/>
+  <rect x="326" y="58" width="120" height="70" rx="34" fill="#ffd066"/>
+  <!-- Cyan subspace radar -->
+  <circle cx="304" cy="296" r="112" fill="none" stroke="#2a789a" stroke-width="10"/>
+  <circle cx="304" cy="296" r="64" fill="none" stroke="#48d6ff" stroke-width="10"/>
+  <line x1="180" y1="296" x2="428" y2="296" stroke="#266888" stroke-width="6"/>
+  <line x1="304" y1="172" x2="304" y2="420" stroke="#266888" stroke-width="6"/>
+  <polygon points="304,266 334,296 304,326 274,296" fill="#ffd066"/>
+</svg>

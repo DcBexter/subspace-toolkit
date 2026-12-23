@@ -786,6 +786,10 @@ fn main() -> eframe::Result {
         concat!("Subspace Toolkit ", env!("CARGO_PKG_VERSION")),
         eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
+                .with_icon(
+                    eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png"))
+                        .expect("assets/icon.png is a valid PNG"),
+                )
                 .with_inner_size([480.0, 390.0])
                 .with_min_inner_size([440.0, 320.0]),
             renderer: eframe::Renderer::Glow,

@@ -43,6 +43,15 @@ Warnt Windows vorher: „Weitere Informationen“ → „Trotzdem ausführen“.
 - **Entfernen:** nach einer Installation unter **Einstellungen → Apps**, sonst den Ordner löschen. Vorher im Toolkit auf **Zurücksetzen** klicken, wenn die Mods nicht im Spiel bleiben sollen.
 - Unabhängiges Fan-Projekt.
 
+## Einblicke
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="https://raw.githubusercontent.com/DcBexter/subspace-toolkit/main/packaging/bild-kamera.png" alt="Reiter Kamera mit Zoomlimit 1000 und Kamerageschwindigkeit 150 %"><br><b>Weiter herauszoomen</b><br>Mehr von der Kolonie auf einmal sehen und schneller dorthin kommen, wo etwas zu tun ist.</td>
+<td width="50%" align="center"><img src="https://raw.githubusercontent.com/DcBexter/subspace-toolkit/main/packaging/bild-mods.png" alt="Reiter Mods mit den Schaltern für Ressourcen, mehrfaches Bauen und das Bewegen aller Gebäude"><br><b>Bequemer bauen</b><br>Gleiche Gebäude in Serie setzen und später verschieben. Jede Hilfe lässt sich einzeln einschalten.</td>
+</tr>
+</table>
+
 ---
 
 [Fehler melden](https://github.com/DcBexter/subspace-toolkit/issues) · [Für Entwickler](https://github.com/DcBexter/subspace-toolkit/blob/main/docs/DEVELOPMENT.md) · [Weitere Programme](https://dcbexter.github.io)

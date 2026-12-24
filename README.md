@@ -42,4 +42,4 @@ Für Windows, auf Deutsch und Englisch, kostenlos und ohne Anmeldung</p>
 
 ---
 
-[Fehler melden](https://github.com/DcBexter/subspace-toolkit/issues) · [Für Entwickler](https://github.com/DcBexter/subspace-toolkit/blob/main/docs/DEVELOPMENT.md)
+[Fehler melden](https://github.com/DcBexter/subspace-toolkit/issues) · [Für Entwickler](https://github.com/DcBexter/subspace-toolkit/blob/main/docs/DEVELOPMENT.md) · [Weitere Programme](https://dcbexter.github.io)

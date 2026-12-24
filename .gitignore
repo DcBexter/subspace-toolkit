@@ -1,6 +1,7 @@
 /target/
 /analysis/
 /dist/
+/.gemeinsam/
 /mod/bin/
 /mod/obj/
 /live/bin/

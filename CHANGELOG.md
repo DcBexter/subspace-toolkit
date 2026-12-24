@@ -3,6 +3,13 @@
 Was sich für Nutzer ändert. Das Toolkit zeigt vor einem Update die Einträge zwischen der installierten und der
 neuesten Version, die Release-Seite zeigt sie auch. Neueste Version zuerst, je eine Überschrift `## X.Y.Z`.
 
+## 0.2.1
+
+- **Installation:** Das Toolkit gibt es jetzt auch als Setup. Es legt Verknüpfungen auf dem Desktop und im Startmenü an und lässt sich unter „Apps“ wieder entfernen. Die ZIP-Datei gibt es weiterhin.
+- **Permanent speichern:** Das klappt nach einem Update auch dann wieder, wenn es zuletzt mit 0.1.5 oder 0.2.0 benutzt wurde.
+
+**English:** The toolkit is now also available as a setup. It creates shortcuts on the desktop and in the start menu, and you can remove it again under “Apps”. The ZIP file is still available. Saving permanently works again after an update from 0.1.5 or 0.2.0.
+
 ## 0.2.0
 
 - **Einheitliches Aussehen:** Farben, Schrift, Knöpfe und Abstände sind jetzt wie in den anderen Programmen von DcBexter.

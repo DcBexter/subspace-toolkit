@@ -19,8 +19,10 @@ Für Windows, auf Deutsch und Englisch, kostenlos und ohne Anmeldung</p>
 
 ## Herunterladen
 
-1. Die ZIP-Datei der [neuesten Version](https://github.com/DcBexter/subspace-toolkit/releases/latest) herunterladen und vollständig entpacken.
-2. `subspace-toolkit.exe` starten. Warnt Windows vorher: „Weitere Informationen“ → „Trotzdem ausführen“.
+- **Mit Installation:** [Subspace-Toolkit-Setup.exe](https://github.com/DcBexter/subspace-toolkit/releases/latest/download/Subspace-Toolkit-Setup.exe) herunterladen, starten und auf **Installieren** klicken. Danach liegt das Toolkit auf dem Desktop und im Startmenü.
+- **Ohne Installation:** Die ZIP-Datei der [neuesten Version](https://github.com/DcBexter/subspace-toolkit/releases/latest) herunterladen, vollständig entpacken und `subspace-toolkit.exe` starten.
+
+Warnt Windows vorher: „Weitere Informationen“ → „Trotzdem ausführen“.
 
 **Updates:** Gibt es eine neue Version, erscheint unten im Fenster ein Knopf. Er zeigt, was neu ist, und installiert auf Wunsch. Vorher das Spiel schließen. Das geht ab Version 0.1.3, ältere Versionen bitte einmal von Hand ersetzen. Mit **Andere Version installieren** geht es auch zurück zu einer früheren.
 
@@ -38,6 +40,7 @@ Für Windows, auf Deutsch und Englisch, kostenlos und ohne Anmeldung</p>
 - **Spiel nicht gefunden?** Den Ordner über **Spielordner…** auswählen.
 - **Spielversion:** Getestet mit Build 273416. Nach einem Update des Spiels kann eine Anpassung nötig sein.
 - **Datenschutz:** Ins Internet geht das Toolkit nur, um bei GitHub nach Updates zu suchen.
+- **Entfernen:** nach einer Installation unter **Einstellungen → Apps**, sonst den Ordner löschen. Vorher im Toolkit auf **Zurücksetzen** klicken, wenn die Mods nicht im Spiel bleiben sollen.
 - Unabhängiges Fan-Projekt.
 
 ---

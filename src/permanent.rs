@@ -14,13 +14,15 @@ use windows_sys::Win32::Storage::FileSystem::{
     FILE_ATTRIBUTE_REPARSE_POINT, FILE_SHARE_READ, MOVEFILE_WRITE_THROUGH, MoveFileExW,
 };
 
-const KNOWN_MOD_SHA256: [&str; 6] = [
+const KNOWN_MOD_SHA256: [&str; 8] = [
     "8fbb896501d13f50ac04a48274d560113cce0b948620fd45e959ae435b19b194", // 0.1.0
     "168ed88cf83537db558661d91b3a23bb8f94b5a06a3bfbe075c2494675a16d10", // 0.1.1
     "b5c4ef805057b8a4a6f7800fcf1f94412f6b6abf9a5cee4602f089881ad76fb1", // tested overlap fix
     "f9724b13d50f12925e4c5e4f9e5ffd7368017259e3a7acba3005c082eca7849f", // 0.1.2
     "19cf5bc0e6ce92bf760155e09c714db789079819bbe01a033d748970ee5264fb", // 0.1.3
     "0711a24e93872a1970df793af731d46bce82c2a711882b226db2b086b70b1b1b", // 0.1.4
+    "7b1026f2171da41dc0f9dc6fd587a120f9fd27de9df50d4b145f1169d796da33", // 0.1.5
+    "a2dd17d6cc9fbc756c5845d219d3e1e9798ab526ffd4649e3973d5cdeddeca13", // 0.2.0
 ];
 
 fn known_mod(name: &str, hash: &str) -> bool {

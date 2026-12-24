@@ -95,7 +95,9 @@ jobs:
             @{version='0.1.1'; hash='514f6d707a1385fc1ae794357d80a074afb80c9b8e09fab1e2c2948d07ce4948'},
             @{version='0.1.2'; hash='be4d550daaac484878ae32328e3a71fcefadd6774878f3b420a7724c7352efd5'},
             @{version='0.1.3'; hash='919041e665b0a1d6573e3137cb683edb8dacd42bbee181c7bfbf1edbf98f9b5c'},
-            @{version='0.1.4'; hash='109607acb4c78cfefb9905db5165d5292bbbf49a3c4a544e44bb8720f8deaaf5'}
+            @{version='0.1.4'; hash='109607acb4c78cfefb9905db5165d5292bbbf49a3c4a544e44bb8720f8deaaf5'},
+            @{version='0.1.5'; hash='6fd29aec6c7d21bb9df6caca8953a091575cbeae5cda0aabd4197c6fddc86e51'},
+            @{version='0.2.0'; hash='49213b85070630e3529b11dc0ab223c66cf31c04302422033f1d5501bfd3639c'}
           )) {
             $version = $release.version
             $previous = "dist/downloads/SubspaceToolkit-$version-windows-x64.zip"
@@ -106,17 +108,43 @@ jobs:
             cargo test --locked --bin subspace-toolkit known_mod_upgrades -- --ignored
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
+      # The part of the setup that all programs share, and the script for the licence texts.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: DcBexter/rust-bausteine
+          ref: 3d24ee784623c9084102656adfe2e7776016a139
+          path: .gemeinsam
+          persist-credentials: false
       - name: Package portable application
         run: |
           New-Item -ItemType Directory -Path dist/SubspaceToolkit/locales -Force | Out-Null
           Copy-Item target/release/subspace-toolkit.exe dist/SubspaceToolkit/
           Copy-Item locales/*.json dist/SubspaceToolkit/locales/
           Copy-Item README.md dist/SubspaceToolkit/
+          python .gemeinsam/ablauf/lizenzen.py target/LIZENZEN.txt 'Subspace Toolkit'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item target/LIZENZEN.txt dist/SubspaceToolkit/
           $package = (Resolve-Path dist/SubspaceToolkit).Path
           Get-ChildItem -LiteralPath $package -Recurse -File | Where-Object Name -ne SHA256SUMS.txt | Sort-Object FullName | ForEach-Object {
             $relative = [IO.Path]::GetRelativePath($package, $_.FullName).Replace('\', '/')
             "{0}  {1}" -f (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant(), $relative
           } | Set-Content dist/SubspaceToolkit/SHA256SUMS.txt -Encoding utf8
+      - name: Build setup
+        run: |
+          $version = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version = "(.+)"').Groups[1].Value
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$version" packaging\windows.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Install, install again, uninstall
+        timeout-minutes: 5
+        run: ./packaging/pruefen.ps1 dist/Subspace-Toolkit-Setup.exe
+      - name: Upload setup
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup
+          path: dist/Subspace-Toolkit-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0 # already packed
       - name: Upload portable application
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -160,14 +188,17 @@ jobs:
         with:
           name: SubspaceToolkit-windows-x64
           path: package
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: setup
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           zip="SubspaceToolkit-${GITHUB_REF_NAME#v}-windows-x64.zip"
           (cd package && tr -d '\r' < SHA256SUMS.txt | sha256sum --check --quiet && zip -qr "../$zip" .)
-          sha256sum "$zip" > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" "$zip" SHA256SUMS.txt --verify-tag --title "Subspace Toolkit $GITHUB_REF_NAME" --notes-file notes.md
+          sha256sum "$zip" Subspace-Toolkit-Setup.exe > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" "$zip" Subspace-Toolkit-Setup.exe SHA256SUMS.txt --verify-tag --title "Subspace Toolkit $GITHUB_REF_NAME" --notes-file notes.md
 
   audit:
     name: RustSec audit

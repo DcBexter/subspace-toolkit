@@ -1,4 +1,4 @@
-; ISCC /DVersion=0.2.1 packaging\windows.iss
+; ISCC /DVersion=X.Y.Z packaging\windows.iss
 ; Der gemeinsame Teil liegt in https://github.com/DcBexter/rust-bausteine, hier steht nur, was Subspace Toolkit eigen ist.
 ; Auf dem eigenen Rechner vorher: git clone https://github.com/DcBexter/rust-bausteine .gemeinsam
 ; Das Update tauscht später den ganzen Ordner gegen den Inhalt der ZIP-Datei, also muss hier dasselbe liegen (src/update.rs).

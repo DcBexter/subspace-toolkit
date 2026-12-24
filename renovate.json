@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommits"],
   "automerge": true,
   "automergeType": "pr",
   "automergeStrategy": "squash",
@@ -28,9 +28,21 @@
   "labels": ["dependencies"],
   "packageRules": [
     {
+      "description": "The title decides the next version (AGENTS.md): libraries of others alone make none",
+      "matchPackageNames": ["*"],
+      "semanticCommitType": "chore",
+      "semanticCommitScope": null
+    },
+    {
       "description": "One PR for all non-major updates to save CI runs",
       "matchUpdateTypes": ["minor", "patch", "pin", "digest", "pinDigest"],
       "groupName": "non-major updates"
+    },
+    {
+      "description": "Our own library and the workflows carry the same tag, their news go into the next version",
+      "matchPackageNames": ["DcBexter/rust-bausteine"],
+      "groupName": "rust-bausteine",
+      "semanticCommitType": "fix"
     }
   ],
   "timezone": "Europe/Berlin",

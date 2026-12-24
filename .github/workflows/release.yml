@@ -1,0 +1,50 @@
+# Nur von Hand: prüfen und die Pakete bauen, sie hängen als Artefakt am Lauf.
+# Mit veroeffentlichen=true danach auch die Nummer vergeben, taggen und als GitHub-Release veröffentlichen.
+# Gebaut wird in ci.yml, alles andere steht in DcBexter/rust-bausteine.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      veroeffentlichen:
+        description: Neue Version veröffentlichen
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  version:
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-vorbereiten.yml@df19234e72517fc370743f31924ac52605660097 # v0.4.5
+    with:
+      veroeffentlichen: ${{ inputs.veroeffentlichen }}
+
+  pakete:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  release:
+    needs: [version, pakete]
+    permissions:
+      contents: write
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-release.yml@df19234e72517fc370743f31924ac52605660097 # v0.4.5
+    with:
+      name: Subspace Toolkit
+      tag: ${{ needs.version.outputs.tag }}
+
+  aufraeumen:
+    needs: [version, release]
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-aufraeumen.yml@df19234e72517fc370743f31924ac52605660097 # v0.4.5
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+      pruefungen: '' # main verlangt „CodeQL“, das löst nur ein PR von einem Menschen aus

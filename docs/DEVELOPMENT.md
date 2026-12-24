@@ -22,7 +22,7 @@ $env:SUBSPACE_TEST_PAYLOAD = (Resolve-Path dist/SubspaceToolkit/payload).Path
 cargo test --locked --bin subspace-toolkit release_payload_installs -- --ignored
 ```
 
-Letzter Test installiert nur in temporären Ordner. Keine Spielinstallation erforderlich. Payload, Versionsbindung und Quellen/Lizenzen: [Loader-Build](../scripts/LOADER.md). Erste Installation kopiert Loader-Dateien mit Fortschrittsanzeige; spätere Speichervorgänge aktualisieren kleine JSON-Konfiguration. Ein Update ersetzt nur die per SHA256 bekannte eigene Mod-DLL aus 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4 oder der geprüften Überlappungs-Testfassung, bei geschlossenem Spiel und nach vollständiger Paketprüfung. Original bleibt als `UserData/SubspaceToolkit-<Zeitstempel>.dll.bak` erhalten. Andere abweichende Dateien werden nicht überschrieben. CI prüft auch Upgrade aus dem per Prüfsumme gebundenen veröffentlichten 0.1.0-, 0.1.1-, 0.1.2-, 0.1.3- und 0.1.4-Paket. Beim ersten Start erzeugt MelonLoader zusätzlich spielabhängige Wrapper; das kann dauern.
+Letzter Test installiert nur in temporären Ordner. Keine Spielinstallation erforderlich. Payload, Versionsbindung und Quellen/Lizenzen: [Loader-Build](../scripts/LOADER.md). Erste Installation kopiert Loader-Dateien mit Fortschrittsanzeige; spätere Speichervorgänge aktualisieren kleine JSON-Konfiguration. Ein Update ersetzt nur die per SHA256 bekannte eigene Mod-DLL einer veröffentlichten Version oder der geprüften Überlappungs-Testfassung, bei geschlossenem Spiel und nach vollständiger Paketprüfung. Original bleibt als `UserData/SubspaceToolkit-<Zeitstempel>.dll.bak` erhalten. Andere abweichende Dateien werden nicht überschrieben. CI prüft auch das Upgrade aus jeder veröffentlichten Version. Beim ersten Start erzeugt MelonLoader zusätzlich spielabhängige Wrapper; das kann dauern.
 
 ## Integration
 
@@ -77,4 +77,12 @@ Spielpakete, dekompilierte Quellen und Backups gehören nicht ins Repository. CI
 
 ## Release
 
-Version in `Cargo.toml` erhöhen und mit `cargo check` in `Cargo.lock` übernehmen. Die Änderungen für Nutzer unter `## X.Y.Z` in `CHANGELOG.md` beschreiben: Release-Seite und Update-Fenster zeigen sie, ohne Eintrag bricht das Release ab. Prüfsumme der Mod-DLL aus dem letzten Release in `KNOWN_MOD_SHA256` (`src/permanent.rs`) und das Paket in die Upgrade-Prüfung der CI eintragen, sonst lehnt die Installation die vorige eigene DLL als fremd ab. Nach dem Merge passenden Tag schieben, etwa `v0.1.3`: Die CI baut, prüft und veröffentlicht ZIP und Setup. Der gemeinsame Teil des Setups steht in [rust-bausteine](https://github.com/DcBexter/rust-bausteine), der eigene in `packaging/windows.iss`. Der Dateiname `SubspaceToolkit-<Version>-windows-x64.zip` darf sich nicht ändern, das eingebaute Update sucht danach.
+Änderungen sammeln sich auf `main`. Ein Release entsteht nur auf Zuruf, dabei vergibt der Ablauf Nummer und Tag:
+
+```powershell
+gh workflow run release.yml -f veroeffentlichen=true
+```
+
+Was für Nummer und Neuerungen in einen PR gehört und was nach dem Release zu tun ist, steht in [AGENTS.md](../AGENTS.md). Ohne `veroeffentlichen` macht der Workflow dasselbe, ohne etwas zu veröffentlichen. Selbst gebaute Programme tragen die Nummer 0.0.0 und suchen nicht von allein nach Updates.
+
+Die CI liest die Prüfsummen der Mod-DLL aus allen veröffentlichten Paketen und baut sie ein (`SUBSPACE_KNOWN_MODS`, `src/permanent.rs`), damit ein Update die eigene ältere DLL ersetzt und keine fremde. Sie probiert das Update auch aus jeder dieser Versionen. Der gemeinsame Teil von Ablauf und Setup steht in [rust-bausteine](https://github.com/DcBexter/rust-bausteine/tree/main/ablauf), der eigene in `ci.yml` und `packaging/windows.iss`. Der Dateiname `SubspaceToolkit-<Version>-windows-x64.zip` darf sich nicht ändern, das eingebaute Update sucht danach.

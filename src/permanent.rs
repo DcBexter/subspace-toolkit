@@ -25,8 +25,13 @@ const KNOWN_MOD_SHA256: [&str; 8] = [
     "a2dd17d6cc9fbc756c5845d219d3e1e9798ab526ffd4649e3973d5cdeddeca13", // 0.2.0
 ];
 
+/// The mods of all published versions, separated by commas. The CI reads them from the releases.
+const PUBLISHED_MODS: Option<&str> = option_env!("SUBSPACE_KNOWN_MODS");
+
 fn known_mod(name: &str, hash: &str) -> bool {
-    name == "Mods/SubspaceToolkit.dll" && KNOWN_MOD_SHA256.contains(&hash)
+    let mut published = PUBLISHED_MODS.unwrap_or_default().split(',');
+    name == "Mods/SubspaceToolkit.dll"
+        && (KNOWN_MOD_SHA256.contains(&hash) || published.any(|known| known == hash))
 }
 
 fn move_without_replace(source: &Path, target: &Path) -> Result<(), GameError> {

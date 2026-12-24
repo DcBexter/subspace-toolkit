@@ -14,6 +14,8 @@ pub struct Settings {
     pub language: Option<String>,
     pub game_dir: Option<PathBuf>,
     pub features: Features,
+    /// What the look for updates found, so that its window opens once for each version.
+    pub update: rust_bausteine::update::Settings,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -109,6 +111,8 @@ impl Settings {
             language,
             game_dir,
             features: Features::parse(&value)?,
+            // Not worth refusing the other settings: at worst the window opens once more.
+            update: serde_json::from_value(value).unwrap_or_default(),
         })
     }
 
@@ -132,7 +136,7 @@ impl Settings {
         {
             return Err("movement_speed must be between 0.25 and 3".into());
         }
-        let data = serde_json::to_vec_pretty(&serde_json::json!({"zoom_limit": self.zoom_limit, "movement_speed": self.movement_speed, "language": self.language, "game_dir": self.game_dir, "resource_highlight": self.features.resource_highlight, "repeat_build": self.features.repeat_build, "move_buildings": self.features.move_buildings}))
+        let data = serde_json::to_vec_pretty(&serde_json::json!({"zoom_limit": self.zoom_limit, "movement_speed": self.movement_speed, "language": self.language, "game_dir": self.game_dir, "resource_highlight": self.features.resource_highlight, "repeat_build": self.features.repeat_build, "move_buildings": self.features.move_buildings, "update_off": self.update.off, "update_last": self.update.last, "update_found": self.update.found, "update_notes": self.update.notes}))
             .map_err(|e| e.to_string())?;
         Self::parse(&data)?;
         atomic_write(path, &data)
@@ -301,6 +305,21 @@ mod tests {
         assert!(!path.exists());
         Settings::default().save_to(&path).unwrap();
         fs::remove_dir(directory).unwrap();
+    }
+
+    #[test]
+    fn what_the_look_for_updates_found_is_kept() {
+        let path =
+            std::env::temp_dir().join(format!("subspace-update-{}.json", std::process::id()));
+        let mut settings = Settings::default();
+        settings.update.found = "9.9.9".into();
+        settings.update.last = 42;
+        settings.save_to(&path).unwrap();
+        assert_eq!(Settings::load_from(&path).unwrap(), settings);
+        fs::remove_file(&path).unwrap();
+        let broken = Settings::parse(br#"{"zoom_limit":700,"update_found":1}"#).unwrap();
+        assert_eq!(broken.zoom_limit, Some(700.0));
+        assert_eq!(broken.update, Default::default());
     }
 
     #[test]

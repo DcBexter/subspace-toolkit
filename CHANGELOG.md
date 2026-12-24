@@ -7,8 +7,9 @@ neuesten Version, die Release-Seite zeigt sie auch. Neueste Version zuerst, je e
 
 - **Installation:** Das Toolkit gibt es jetzt auch als Setup. Es legt Verknüpfungen auf dem Desktop und im Startmenü an und lässt sich unter „Apps“ wieder entfernen. Die ZIP-Datei gibt es weiterhin.
 - **Permanent speichern:** Das klappt nach einem Update auch dann wieder, wenn es zuletzt mit 0.1.5 oder 0.2.0 benutzt wurde.
+- **Hinweis auf neue Versionen:** Gibt es eine neue Version, öffnet sich nach dem Start einmal ein Fenster dazu.
 
-**English:** The toolkit is now also available as a setup. It creates shortcuts on the desktop and in the start menu, and you can remove it again under “Apps”. The ZIP file is still available. Saving permanently works again after an update from 0.1.5 or 0.2.0.
+**English:** The toolkit is now also available as a setup. It creates shortcuts on the desktop and in the start menu, and you can remove it again under “Apps”. The ZIP file is still available. Saving permanently works again after an update from 0.1.5 or 0.2.0. When there is a new version, a window about it opens once after the start.
 
 ## 0.2.0
 

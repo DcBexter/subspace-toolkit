@@ -1,6 +1,6 @@
-//! Updates come from egui-app-update. Here is what this program tells it, and how it replaces its whole folder.
+//! Updates come from rust-bausteine. Here is what this program tells it, and how it replaces its whole folder.
 
-use egui_app_update::{Program, Special, TEXTS};
+use rust_bausteine::update::{Program, Special, TEXTS};
 use std::{
     fs, io,
     path::{Path, PathBuf},

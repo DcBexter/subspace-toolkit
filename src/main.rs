@@ -9,10 +9,10 @@ mod settings;
 mod update;
 
 use eframe::egui;
-use egui_look::{button, main_button, pal, slider, step};
 use game::{CameraState, GameError, GameSession, MAX_LIMIT};
 use i18n::Catalog;
 use permanent::InstalledMod;
+use rust_bausteine::look::{button, main_button, pal, slider, step};
 use settings::Settings;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, TryRecvError};
@@ -36,9 +36,9 @@ type InstallationResult = Result<Option<InstalledMod>, GameError>;
 
 struct Toolkit {
     controller: Controller,
-    updater: egui_app_update::Updater,
+    updater: rust_bausteine::update::Updater,
     // ponytail: not saved, so it looks at every start as before; save it once looking can be switched off
-    update_settings: egui_app_update::Settings,
+    update_settings: rust_bausteine::update::Settings,
     show_mods: bool,
 }
 
@@ -68,7 +68,7 @@ struct Controller {
 
 impl Toolkit {
     fn new(ctx: &egui::Context) -> Self {
-        egui_look::set_up(ctx, egui_look::Density::Normal);
+        rust_bausteine::look::set_up(ctx, rust_bausteine::look::Density::Normal);
         let catalog = Catalog::selected(None);
         let (settings, settings_error) = match Settings::load() {
             Ok(settings) => (settings, None),
@@ -80,8 +80,8 @@ impl Toolkit {
         let mut controller = Controller::new(settings, settings_error);
         controller.modify_permanent(PermanentAction::Inspect, ctx);
         update::clean_up();
-        let update_settings = egui_app_update::Settings::default();
-        let mut updater = egui_app_update::Updater::new(update::PROGRAM);
+        let update_settings = rust_bausteine::update::Settings::default();
+        let mut updater = rust_bausteine::update::Updater::new(update::PROGRAM);
         updater.start(ctx, &update_settings);
         Self {
             controller,
@@ -738,7 +738,7 @@ impl eframe::App for Toolkit {
         let ctx = ui.ctx().clone();
         // Without the window about the program there is no logo.
         let logo = egui::TextureId::default();
-        if let Some(egui_app_update::Event::Install(version)) =
+        if let Some(rust_bausteine::update::Event::Install(version)) =
             self.updater.show(&ctx, logo, &mut self.update_settings)
         {
             self.updater.install(&ctx, version);
@@ -771,7 +771,7 @@ mod controller_tests {
     /// Exceptions need `// look: reason`.
     #[test]
     fn distances_and_colours_are_shared() {
-        egui_look::check::sources(concat!(env!("CARGO_MANIFEST_DIR"), "/src"));
+        rust_bausteine::look::check::sources(concat!(env!("CARGO_MANIFEST_DIR"), "/src"));
     }
 
     #[test]

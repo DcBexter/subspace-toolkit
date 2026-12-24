@@ -779,6 +779,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "egui-app-update"
+version = "0.1.0"
+source = "git+https://github.com/DcBexter/egui-app-update?tag=v0.1.0#86bb41b2d6009b1ec12f96898b47ba6ef7ca7d94"
+dependencies = [
+ "egui",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "ureq",
+]
+
+[[package]]
 name = "egui-winit"
 version = "0.38.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2585,13 +2598,13 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
 name = "subspace-toolkit"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "eframe",
+ "egui-app-update",
  "rfd",
  "serde_json",
  "sha2",
- "ureq",
  "windows-sys 0.101.0",
  "winresource",
 ]

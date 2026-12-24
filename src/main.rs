@@ -4,7 +4,6 @@ mod game;
 mod i18n;
 mod inject;
 mod legacy;
-mod notes;
 mod permanent;
 mod settings;
 mod update;
@@ -36,8 +35,9 @@ type InstallationResult = Result<Option<InstalledMod>, GameError>;
 
 struct Toolkit {
     controller: Controller,
-    updater: update::Updater,
-    show_update: bool,
+    updater: egui_app_update::Updater,
+    // ponytail: not saved, so it looks at every start as before; save it once looking can be switched off
+    update_settings: egui_app_update::Settings,
     show_mods: bool,
 }
 
@@ -87,10 +87,14 @@ impl Toolkit {
         };
         let mut controller = Controller::new(settings, settings_error);
         controller.modify_permanent(PermanentAction::Inspect, ctx);
+        update::clean_up();
+        let update_settings = egui_app_update::Settings::default();
+        let mut updater = egui_app_update::Updater::new(update::PROGRAM);
+        updater.start(ctx, &update_settings);
         Self {
             controller,
-            updater: update::Updater::start(ctx),
-            show_update: false,
+            updater,
+            update_settings,
             show_mods: false,
         }
     }
@@ -474,9 +478,6 @@ impl Controller {
 impl eframe::App for Toolkit {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.controller.tick(ctx);
-        if self.updater.poll() {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-        }
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -712,12 +713,23 @@ impl eframe::App for Toolkit {
                     {
                         ui.colored_label(egui::Color32::from_rgb(255, 170, 155), error);
                     }
-                    if let Some(release) = &self.updater.available {
-                        let label = controller
-                            .catalog
-                            .format("update_available", &[("version", release.version.clone())]);
-                        self.show_update |= ui.button(label).clicked();
-                    }
+                    ui.horizontal(|ui| {
+                        let newer = self.updater.newer(&self.update_settings);
+                        let label = newer.map(|version| {
+                            let version = [("version", version.to_owned())];
+                            controller.catalog.format("update_available", &version)
+                        });
+                        // Not while the toolkit writes to the game folder: an update ends it.
+                        ui.add_enabled_ui(idle, |ui| {
+                            if label.is_some_and(|label| ui.button(label).clicked()) {
+                                self.updater.open_newer();
+                            }
+                            let versions = controller.catalog.text("update_versions");
+                            if ui.button(versions).clicked() {
+                                self.updater.list_versions(ui.ctx());
+                            }
+                        });
+                    });
                     if controller.close_failed {
                         ui.label(controller.catalog.text("close_warning"));
                         if ui.button(controller.catalog.text("close_anyway")).clicked() {
@@ -725,60 +737,19 @@ impl eframe::App for Toolkit {
                             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
                         }
                     }
-                    if self.show_update {
-                        self.show_update =
-                            update_dialog(ui.ctx(), &mut self.updater, &controller.catalog, idle);
-                    }
                 });
             });
-    }
-}
-
-/// What changed since the running version, with the choice to install. Returns false once closed.
-fn update_dialog(
-    ctx: &egui::Context,
-    updater: &mut update::Updater,
-    catalog: &Catalog,
-    idle: bool,
-) -> bool {
-    let Some(release) = updater.available.clone() else {
-        return false;
-    };
-    let busy = updater.installing();
-    let version = |key, version: &str| catalog.format(key, &[("version", version.to_owned())]);
-    let dialog = egui::Modal::new(egui::Id::unique("update")).show(ctx, |ui| {
-        ui.set_width(380.0);
-        ui.strong(version("update_changes", env!("CARGO_PKG_VERSION")));
-        egui::Frame::group(ui.style()).show(ui, |ui| {
-            egui::ScrollArea::vertical()
-                .max_height(150.0)
-                .auto_shrink([false, true])
-                .show(ui, |ui| {
-                    for (number, text) in &release.changes {
-                        ui.strong(version("update_version", number));
-                        notes::show(ui, text);
-                    }
-                });
-        });
-        if let Some(detail) = &updater.error {
-            let text = catalog.format("update_failed", &[("detail", detail.clone())]);
-            ui.colored_label(egui::Color32::LIGHT_RED, text);
+        let german = controller.catalog.text("language") == "de";
+        update::GERMAN.store(german, Ordering::Relaxed);
+        let ctx = ui.ctx().clone();
+        // Without the window about the program there is no logo.
+        let logo = egui::TextureId::default();
+        if let Some(egui_app_update::Event::Install(version)) =
+            self.updater.show(&ctx, logo, &mut self.update_settings)
+        {
+            self.updater.install(&ctx, version);
         }
-        ui.horizontal(|ui| {
-            let install = egui::Button::new(version("update_install", &release.version));
-            if ui.add_enabled(idle && !busy, install).clicked() {
-                updater.install(ui.ctx());
-            }
-            if busy {
-                ui.spinner();
-                ui.label(catalog.text("update_running"));
-                return false;
-            }
-            ui.button(catalog.text("update_later")).clicked()
-        })
-        .inner
-    });
-    busy || !(dialog.inner || dialog.should_close())
+    }
 }
 
 fn main() -> eframe::Result {
@@ -790,7 +761,7 @@ fn main() -> eframe::Result {
                     eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png"))
                         .expect("assets/icon.png is a valid PNG"),
                 )
-                .with_inner_size([480.0, 390.0])
+                .with_inner_size([480.0, 430.0])
                 .with_min_inner_size([440.0, 320.0]),
             renderer: eframe::Renderer::Glow,
             ..Default::default()

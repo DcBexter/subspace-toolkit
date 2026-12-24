@@ -37,8 +37,6 @@ type InstallationResult = Result<Option<InstalledMod>, GameError>;
 struct Toolkit {
     controller: Controller,
     updater: rust_bausteine::update::Updater,
-    // ponytail: not saved, so it looks at every start as before; save it once looking can be switched off
-    update_settings: rust_bausteine::update::Settings,
     show_mods: bool,
 }
 
@@ -80,13 +78,11 @@ impl Toolkit {
         let mut controller = Controller::new(settings, settings_error);
         controller.modify_permanent(PermanentAction::Inspect, ctx);
         update::clean_up();
-        let update_settings = rust_bausteine::update::Settings::default();
         let mut updater = rust_bausteine::update::Updater::new(update::PROGRAM);
-        updater.start(ctx, &update_settings);
+        updater.start(ctx, &controller.settings.update);
         Self {
             controller,
             updater,
-            update_settings,
             show_mods: false,
         }
     }
@@ -708,7 +704,7 @@ impl eframe::App for Toolkit {
                         ui.colored_label(pal(ui).danger, error);
                     }
                     ui.horizontal(|ui| {
-                        let newer = self.updater.newer(&self.update_settings);
+                        let newer = self.updater.newer(&controller.settings.update);
                         let label = newer.map(|version| {
                             let version = [("version", version.to_owned())];
                             controller.catalog.format("update_available", &version)
@@ -738,9 +734,20 @@ impl eframe::App for Toolkit {
         let ctx = ui.ctx().clone();
         // Without the window about the program there is no logo.
         let logo = egui::TextureId::default();
-        if let Some(rust_bausteine::update::Event::Install(version)) =
-            self.updater.show(&ctx, logo, &mut self.update_settings)
+        // The window opens by itself. An update ends the toolkit, so it waits until nothing is written to the game folder.
+        if controller.modifying.is_some() {
+            return;
+        }
+        let event = (self.updater).show(&ctx, logo, &mut controller.settings.update);
+        // A file that could not be read stays as it is until the user changes something.
+        if event.is_some()
+            && controller.settings_error.is_none()
+            && let Err(detail) = controller.settings.save()
         {
+            let detail = [("detail", detail)];
+            controller.settings_error = Some(controller.catalog.format("settings_error", &detail));
+        }
+        if let Some(rust_bausteine::update::Event::Install(version)) = event {
             self.updater.install(&ctx, version);
         }
     }
@@ -752,8 +759,8 @@ fn main() -> eframe::Result {
         eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
                 .with_icon(
-                    eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png"))
-                        .expect("assets/icon.png is a valid PNG"),
+                    eframe::icon_data::from_png_bytes(include_bytes!("../packaging/icon.png"))
+                        .expect("packaging/icon.png is a valid PNG"),
                 )
                 .with_inner_size([480.0, 430.0])
                 .with_min_inner_size([440.0, 320.0]),

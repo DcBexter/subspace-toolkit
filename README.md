@@ -1,4 +1,4 @@
-<h1 align="center"><img src="https://raw.githubusercontent.com/DcBexter/subspace-toolkit/main/assets/logo.png" alt="Subspace Toolkit" width="800"></h1>
+<h1 align="center"><img src="https://raw.githubusercontent.com/DcBexter/subspace-toolkit/main/packaging/logo.png" alt="Subspace Toolkit" width="800"></h1>
 
 <p align="center">
 <a href="https://github.com/DcBexter/subspace-toolkit/releases/latest"><img src="https://img.shields.io/github/v/release/DcBexter/subspace-toolkit?label=Version" alt="Version"></a>

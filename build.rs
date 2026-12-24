@@ -1,8 +1,8 @@
 fn main() {
-    println!("cargo:rerun-if-changed=assets/icon.ico");
+    println!("cargo:rerun-if-changed=packaging/icon.ico");
     // The icon Explorer and shortcuts show for the EXE.
     winresource::WindowsResource::new()
-        .set_icon("assets/icon.ico")
+        .set_icon("packaging/icon.ico")
         .compile()
         .expect("embed the application icon");
 }

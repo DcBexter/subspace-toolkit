@@ -752,8 +752,8 @@ fn main() -> eframe::Result {
         eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
                 .with_icon(
-                    eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png"))
-                        .expect("assets/icon.png is a valid PNG"),
+                    eframe::icon_data::from_png_bytes(include_bytes!("../packaging/icon.png"))
+                        .expect("packaging/icon.png is a valid PNG"),
                 )
                 .with_inner_size([480.0, 430.0])
                 .with_min_inner_size([440.0, 320.0]),

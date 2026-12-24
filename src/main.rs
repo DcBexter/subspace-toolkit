@@ -9,6 +9,7 @@ mod settings;
 mod update;
 
 use eframe::egui;
+use egui_look::{button, main_button, pal, slider, step};
 use game::{CameraState, GameError, GameSession, MAX_LIMIT};
 use i18n::Catalog;
 use permanent::InstalledMod;
@@ -67,16 +68,7 @@ struct Controller {
 
 impl Toolkit {
     fn new(ctx: &egui::Context) -> Self {
-        ctx.set_visuals(egui::Visuals::dark());
-        ctx.style_mut_of(egui::Theme::Dark, |style| {
-            style.spacing.item_spacing = egui::vec2(10.0, 10.0);
-            style.spacing.button_padding = egui::vec2(12.0, 8.0);
-            style.spacing.interact_size.y = 32.0;
-            style.visuals.panel_fill = egui::Color32::from_rgb(21, 26, 34);
-            style.visuals.override_text_color = Some(egui::Color32::from_rgb(230, 236, 245));
-            style.visuals.selection.bg_fill = egui::Color32::from_rgb(40, 95, 134);
-            style.visuals.selection.stroke = egui::Stroke::new(1.0, egui::Color32::WHITE);
-        });
+        egui_look::set_up(ctx, egui_look::Density::Normal);
         let catalog = Catalog::selected(None);
         let (settings, settings_error) = match Settings::load() {
             Ok(settings) => (settings, None),
@@ -483,11 +475,11 @@ impl eframe::App for Toolkit {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let controller = &mut self.controller;
         egui::CentralPanel::default()
-            .frame(egui::Frame::central_panel(ui.style()).inner_margin(24))
+            .frame(egui::Frame::central_panel(ui.style()).inner_margin(step::XL))
             .show(ui, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     ui.horizontal(|ui| {
-                        ui.label(egui::RichText::new("Subspace Toolkit").size(22.0).strong());
+                        ui.heading("Subspace Toolkit");
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let mut language = controller.settings.language.clone();
                             egui::ComboBox::from_id_salt("language")
@@ -561,10 +553,10 @@ impl eframe::App for Toolkit {
                             ));
                         }
                         if ui
-                            .add_enabled(
-                                controller.modifying.is_none(),
-                                egui::Button::new(controller.catalog.text("game_folder")),
-                            )
+                            .add_enabled_ui(controller.modifying.is_none(), |ui| {
+                                button(ui, controller.catalog.text("game_folder"))
+                            })
+                            .inner
                             .clicked()
                             && let Some(folder) = rfd::FileDialog::new().pick_folder()
                         {
@@ -606,16 +598,16 @@ impl eframe::App for Toolkit {
                         ui.add_enabled_ui(slider_available, |ui| {
                             ui.spacing_mut().slider_width =
                                 (ui.available_width() - 90.0).max(120.0);
-                            let slider = ui
-                                .add(
-                                    egui::Slider::new(
-                                        &mut controller.limit,
-                                        minimum.min(MAX_LIMIT)..=MAX_LIMIT,
-                                    )
-                                    .step_by(1.0)
-                                    .fixed_decimals(0),
+                            let slider = slider(
+                                ui,
+                                egui::Slider::new(
+                                    &mut controller.limit,
+                                    minimum.min(MAX_LIMIT)..=MAX_LIMIT,
                                 )
-                                .labelled_by(zoom_label.id);
+                                .step_by(1.0)
+                                .fixed_decimals(0),
+                            )
+                            .labelled_by(zoom_label.id);
                             if slider.changed() {
                                 controller.apply();
                             }
@@ -624,21 +616,21 @@ impl eframe::App for Toolkit {
                         ui.add_enabled_ui(slider_available, |ui| {
                             ui.spacing_mut().slider_width =
                                 (ui.available_width() - 90.0).max(120.0);
-                            let slider = ui
-                                .add(
-                                    egui::Slider::new(&mut controller.movement_speed, 0.25..=3.0)
-                                        .step_by(0.05)
-                                        .custom_formatter(|n, _| format!("{:.0} %", n * 100.0))
-                                        .custom_parser(|s| {
-                                            s.trim()
-                                                .trim_end_matches('%')
-                                                .trim()
-                                                .parse::<f64>()
-                                                .ok()
-                                                .map(|n| n / 100.0)
-                                        }),
-                                )
-                                .labelled_by(speed_label.id);
+                            let slider = slider(
+                                ui,
+                                egui::Slider::new(&mut controller.movement_speed, 0.25..=3.0)
+                                    .step_by(0.05)
+                                    .custom_formatter(|n, _| format!("{:.0} %", n * 100.0))
+                                    .custom_parser(|s| {
+                                        s.trim()
+                                            .trim_end_matches('%')
+                                            .trim()
+                                            .parse::<f64>()
+                                            .ok()
+                                            .map(|n| n / 100.0)
+                                    }),
+                            )
+                            .labelled_by(speed_label.id);
                             if slider.changed() {
                                 controller.apply();
                             }
@@ -670,26 +662,28 @@ impl eframe::App for Toolkit {
                     }
                     ui.horizontal_wrapped(|ui| {
                         if ui
-                            .add_enabled(
+                            .add_enabled_ui(
                                 slider_available
                                     && !controller.installation_unknown
                                     && controller.connecting.is_none(),
-                                egui::Button::new(controller.catalog.text("permanent_save")),
+                                |ui| main_button(ui, controller.catalog.text("permanent_save")),
                             )
+                            .inner
                             .clicked()
                         {
                             controller.modify_permanent(PermanentAction::Install, ui.ctx());
                         }
                         if ui
-                            .add_enabled(
+                            .add_enabled_ui(
                                 idle && controller.connecting.is_none()
                                     && (available
                                         || controller.settings.zoom_limit.is_some()
                                         || controller.settings_error.is_some()
                                         || controller.installed.is_some()
                                         || controller.installation_unknown),
-                                egui::Button::new(controller.catalog.text("permanent_reset")),
+                                |ui| button(ui, controller.catalog.text("permanent_reset")),
                             )
+                            .inner
                             .clicked()
                         {
                             controller.modify_permanent(PermanentAction::Reset, ui.ctx());
@@ -701,7 +695,7 @@ impl eframe::App for Toolkit {
                         .and_then(|session| session.feature_error.as_ref())
                     {
                         ui.colored_label(
-                            egui::Color32::LIGHT_RED,
+                            pal(ui).danger,
                             controller
                                 .catalog
                                 .format("feature_error", &[("detail", detail.clone())]),
@@ -711,7 +705,7 @@ impl eframe::App for Toolkit {
                         .into_iter()
                         .flatten()
                     {
-                        ui.colored_label(egui::Color32::from_rgb(255, 170, 155), error);
+                        ui.colored_label(pal(ui).danger, error);
                     }
                     ui.horizontal(|ui| {
                         let newer = self.updater.newer(&self.update_settings);
@@ -721,18 +715,18 @@ impl eframe::App for Toolkit {
                         });
                         // Not while the toolkit writes to the game folder: an update ends it.
                         ui.add_enabled_ui(idle, |ui| {
-                            if label.is_some_and(|label| ui.button(label).clicked()) {
+                            if label.is_some_and(|label| button(ui, &label).clicked()) {
                                 self.updater.open_newer();
                             }
                             let versions = controller.catalog.text("update_versions");
-                            if ui.button(versions).clicked() {
+                            if button(ui, versions).clicked() {
                                 self.updater.list_versions(ui.ctx());
                             }
                         });
                     });
                     if controller.close_failed {
                         ui.label(controller.catalog.text("close_warning"));
-                        if ui.button(controller.catalog.text("close_anyway")).clicked() {
+                        if button(ui, controller.catalog.text("close_anyway")).clicked() {
                             controller.force_close = true;
                             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
                         }
@@ -773,6 +767,12 @@ fn main() -> eframe::Result {
 #[cfg(test)]
 mod controller_tests {
     use super::*;
+
+    /// Exceptions need `// look: reason`.
+    #[test]
+    fn distances_and_colours_are_shared() {
+        egui_look::check::sources(concat!(env!("CARGO_MANIFEST_DIR"), "/src"));
+    }
 
     #[test]
     fn failed_reset_retains_selection_until_success_and_inspection_preserves_trainer_values() {

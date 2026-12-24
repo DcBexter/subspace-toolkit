@@ -8,6 +8,7 @@ eframe = { version = "=0.38.1", default-features = false, features = ["default_f
 sha2 = "=0.11.3"
 serde_json = "=1.0.157"
 egui-app-update = { git = "https://github.com/DcBexter/egui-app-update", tag = "v0.1.0" }
+egui-look = { path = "F:/Workspace/egui-look" }
 windows-sys = { version = "=0.101.0", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Diagnostics_Debug", "Win32_System_SystemInformation"] }
 rfd = { version = "=0.18.0", default-features = false }
 

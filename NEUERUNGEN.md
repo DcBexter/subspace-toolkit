@@ -1,3 +1,17 @@
+## Neu in 0.2.2
+
+- Kleine Verbesserungen im Hintergrund
+- **Kästchen in Menüs:** Leere Kästchen und Auswahlpunkte sind in Menüs wieder zu sehen.
+
+## New in 0.2.2
+
+- Small improvements behind the scenes
+- **Checkboxes in menus:** Empty checkboxes and option buttons can be seen in menus again.
+
+## Für Entwickler
+
+- Nummer und Neuerungen vergibt der gemeinsame Ablauf beim Release. Er baut auch die Prüfsummen der bisherigen Mod-Dateien ein, die bisher von Hand dazukamen.
+
 ## Neu in 0.2.1
 
 - **Installation:** Das Toolkit gibt es jetzt auch als Setup. Es legt Verknüpfungen auf dem Desktop und im Startmenü an und lässt sich unter „Apps“ wieder entfernen. Die ZIP-Datei gibt es weiterhin.

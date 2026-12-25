@@ -1,3 +1,15 @@
+## Neu in 0.3.0
+
+- Kleine Verbesserungen im Hintergrund
+
+## New in 0.3.0
+
+- Small improvements behind the scenes
+
+## Für Entwickler
+
+- Neuer Knopf „Was ist neu?“ neben „Andere Version installieren…“. Er öffnet das Fenster aus `rust_bausteine::update`.
+
 ## Neu in 0.2.3
 
 - **Titelleiste:** Sie behält ihre Farbe, auch wenn sich in Windows eine Einstellung ändert.

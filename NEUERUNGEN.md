@@ -1,3 +1,15 @@
+## Neu in 0.3.2
+
+- Kleine Verbesserungen im Hintergrund
+
+## New in 0.3.2
+
+- Small improvements behind the scenes
+
+## Für Entwickler
+
+- rust-bausteine v0.4.13.
+
 ## Neu in 0.3.1
 
 - **Fenster „Über“:** In kleinen Programmfenstern stehen die Knöpfe zum Schließen und zum Suchen nach Updates immer unten im Blick. Nur der Text darüber wird gescrollt.

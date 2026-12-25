@@ -1,11 +1,10 @@
+use rust_bausteine::settings::{self as shared, Problem};
 use std::{
     fs,
     io::Write,
     path::{Path, PathBuf},
 };
-use windows_sys::Win32::Storage::FileSystem::{
-    MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH, MoveFileExW,
-};
+use windows_sys::Win32::Storage::FileSystem::{MOVEFILE_WRITE_THROUGH, MoveFileExW};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Settings {
@@ -40,23 +39,17 @@ impl Features {
 }
 
 impl Settings {
-    pub fn load() -> Result<Self, String> {
-        Self::load_from(&settings_path()?)
+    pub fn load() -> Result<Self, Problem> {
+        let path = settings_path().map_err(|e| Problem::Unreadable(std::io::Error::other(e)))?;
+        Self::load_from(&path)
     }
 
     pub fn save(&self) -> Result<(), String> {
         self.save_to(&settings_path()?)
     }
 
-    fn load_from(path: &Path) -> Result<Self, String> {
-        let data = match fs::read(path) {
-            Ok(data) => data,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                return Ok(Self::default());
-            }
-            Err(error) => return Err(error.to_string()),
-        };
-        Self::parse(&data)
+    fn load_from(path: &Path) -> Result<Self, Problem> {
+        shared::load_with(path, |data| Self::parse(data).ok()).map(Option::unwrap_or_default)
     }
 
     fn parse(data: &[u8]) -> Result<Self, String> {
@@ -139,19 +132,12 @@ impl Settings {
         let data = serde_json::to_vec_pretty(&serde_json::json!({"zoom_limit": self.zoom_limit, "movement_speed": self.movement_speed, "language": self.language, "game_dir": self.game_dir, "resource_highlight": self.features.resource_highlight, "repeat_build": self.features.repeat_build, "move_buildings": self.features.move_buildings, "update_off": self.update.off, "update_last": self.update.last, "update_found": self.update.found, "update_notes": self.update.notes}))
             .map_err(|e| e.to_string())?;
         Self::parse(&data)?;
-        atomic_write(path, &data)
+        shared::write(path, &data).map_err(|e| e.to_string())
     }
 }
 
-pub(crate) fn atomic_write(path: &Path, data: &[u8]) -> Result<(), String> {
-    write_atomically(path, data, true)
-}
-
+/// Like [`shared::write`], but fails when the file already exists.
 pub(crate) fn atomic_create(path: &Path, data: &[u8]) -> Result<(), String> {
-    write_atomically(path, data, false)
-}
-
-fn write_atomically(path: &Path, data: &[u8], replace: bool) -> Result<(), String> {
     let parent = path.parent().ok_or("settings path has no parent")?;
     fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     let stamp = std::time::SystemTime::now()
@@ -179,11 +165,7 @@ fn write_atomically(path: &Path, data: &[u8], replace: bool) -> Result<(), Strin
             MoveFileExW(
                 wide(&temp).as_ptr(),
                 wide(path).as_ptr(),
-                (if replace {
-                    MOVEFILE_REPLACE_EXISTING
-                } else {
-                    0
-                }) | MOVEFILE_WRITE_THROUGH,
+                MOVEFILE_WRITE_THROUGH,
             )
         } == 0
         {
@@ -305,6 +287,27 @@ mod tests {
         assert!(!path.exists());
         Settings::default().save_to(&path).unwrap();
         fs::remove_dir(directory).unwrap();
+    }
+
+    #[test]
+    fn a_damaged_file_is_kept_and_a_new_one_can_be_saved() {
+        let directory =
+            std::env::temp_dir().join(format!("subspace-damaged-{}", std::process::id()));
+        let path = directory.join("settings.json");
+        fs::create_dir_all(&directory).unwrap();
+        let damaged = r#"{"zoom_limit":"700"}"#;
+        fs::write(&path, damaged).unwrap();
+        let Err(Problem::Damaged { kept }) = Settings::load_from(&path) else {
+            panic!("the damaged file was read")
+        };
+        let settings = Settings {
+            zoom_limit: Some(700.0),
+            ..Default::default()
+        };
+        settings.save_to(&path).unwrap();
+        assert_eq!(Settings::load_from(&path).unwrap(), settings);
+        assert_eq!(fs::read_to_string(kept).unwrap(), damaged);
+        fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]

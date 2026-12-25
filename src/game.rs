@@ -1,5 +1,4 @@
 use crate::settings::Features;
-use crate::settings::atomic_write;
 #[cfg(not(all(windows, target_arch = "x86_64")))]
 compile_error!("Subspace Toolkit requires 64-bit Windows.");
 use std::{
@@ -329,7 +328,7 @@ impl GameSession {
             _ => {}
         }
         let command = serde_json::json!({"schema":1,"owner":self.owner,"zoom_limit":desired.0,"movement_speed":desired.1,"expires_utc_ms":now+LEASE_MS,"resource_highlight":desired.2.resource_highlight,"repeat_build":desired.2.repeat_build,"move_buildings":desired.2.move_buildings});
-        atomic_write(
+        rust_bausteine::settings::write(
             &self.lease_path,
             &serde_json::to_vec(&command)
                 .map_err(|e| GameError::detail("error.write_failed", e))?,

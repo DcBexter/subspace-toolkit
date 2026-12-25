@@ -9,6 +9,7 @@
   "update_available": "Version {version} is out: have a look…",
   "update_versions": "Install another version…",
   "readout": "In game: {maximum} · Distance: {current}",
+  "settings_damaged": "The settings were damaged, so the defaults apply again. The old file is here: {detail}",
   "settings_error": "Could not save/load settings: {detail}",
   "connection_worker_failed": "Game detection stopped unexpectedly. Retrying…",
   "close_restore_failed": "Could not release temporary camera settings: {detail}",

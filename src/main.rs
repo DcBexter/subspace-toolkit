@@ -723,6 +723,9 @@ impl eframe::App for Toolkit {
                             if button(ui, versions).clicked() {
                                 self.updater.list_versions(ui.ctx());
                             }
+                            if button(ui, controller.catalog.text("update_news")).clicked() {
+                                self.updater.whats_new(ui.ctx());
+                            }
                         });
                     });
                     if controller.close_failed {

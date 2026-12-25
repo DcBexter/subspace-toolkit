@@ -8,6 +8,7 @@
   "apply": "Anwenden",
   "update_available": "Version {version} ist da: ansehen…",
   "update_versions": "Andere Version installieren…",
+  "update_news": "Was ist neu?",
   "readout": "Im Spiel: {maximum} · Abstand: {current}",
   "settings_damaged": "Die Einstellungen waren beschädigt, es gelten wieder die Standardwerte. Die alte Datei liegt hier: {detail}",
   "settings_error": "Einstellungen konnten nicht gespeichert/gelesen werden: {detail}",

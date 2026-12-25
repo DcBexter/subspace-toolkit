@@ -8,6 +8,7 @@
   "apply": "Apply",
   "update_available": "Version {version} is out: have a look…",
   "update_versions": "Install another version…",
+  "update_news": "What is new?",
   "readout": "In game: {maximum} · Distance: {current}",
   "settings_damaged": "The settings were damaged, so the defaults apply again. The old file is here: {detail}",
   "settings_error": "Could not save/load settings: {detail}",

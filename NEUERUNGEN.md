@@ -1,3 +1,29 @@
+## Neu in 0.2.3
+
+- **Titelleiste:** Sie behält ihre Farbe, auch wenn sich in Windows eine Einstellung ändert.
+- **Start ohne Grafiktreiber:** Das Fenster öffnet sich auch dann, wenn OpenGL fehlt.
+- **Einstellungen:** Eine beschädigte Datei bleibt erhalten, das Toolkit sagt, wo sie liegt. Ist die Datei nur kurz gesperrt, gehen die Einstellungen nicht mehr verloren.
+- Kleine Verbesserungen im Hintergrund
+- **Updates:** Reißt die Verbindung ab, meldet das Programm es nach 15 Sekunden, statt bis zu einer halben Stunde zu warten.
+- **Neuerungen:** Die Stichworte im Update-Fenster sind fett und so schneller zu finden.
+- **Vorlesen:** Wird das Fenster mit allen Versionen vorgelesen, nennt jeder Knopf seine Version.
+- **Kleine Fenster:** Die Knöpfe im Über-Fenster werden nicht mehr abgeschnitten, und die Tabulatortaste rollt dort zu allem, was sie erreicht.
+- **Ränder:** Leere Kästchen, Felder und Knöpfe heben sich deutlicher vom Hintergrund ab.
+- **Fedora, openSUSE und Arch:** Dateinamen in weiteren Schriften, etwa Georgisch, erscheinen auch dort, wenn DejaVu installiert ist.
+
+## New in 0.2.3
+
+- **Title bar:** It keeps its colour, even when a setting changes in Windows.
+- **Start without a graphics driver:** The window opens even when OpenGL is missing.
+- **Settings:** A damaged file is kept, and the toolkit says where it is. When the file is only locked for a moment, the settings are no longer lost.
+- Small improvements behind the scenes
+- **Updates:** When the connection breaks off, the program says so after 15 seconds instead of waiting for up to half an hour.
+- **What is new:** The key words in the update window are bold and quicker to find.
+- **Screen readers:** In the window with all versions, every button says which version it installs.
+- **Small windows:** The buttons of the About window are no longer cut off, and the Tab key scrolls to everything it reaches there.
+- **Borders:** Empty checkboxes, fields and buttons stand out more clearly from the background.
+- **Fedora, openSUSE and Arch:** File names in further scripts such as Georgian show there too when DejaVu is installed.
+
 ## Neu in 0.2.2
 
 - Kleine Verbesserungen im Hintergrund

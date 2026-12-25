@@ -13,6 +13,7 @@ use game::{CameraState, GameError, GameSession, MAX_LIMIT};
 use i18n::Catalog;
 use permanent::InstalledMod;
 use rust_bausteine::look::{button, main_button, pal, slider, step};
+use rust_bausteine::settings::Problem;
 use settings::Settings;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, TryRecvError};
@@ -70,10 +71,14 @@ impl Toolkit {
         let catalog = Catalog::selected(None);
         let (settings, settings_error) = match Settings::load() {
             Ok(settings) => (settings, None),
-            Err(detail) => (
-                Settings::default(),
-                Some(catalog.format("settings_error", &[("detail", detail)])),
-            ),
+            Err(problem) => {
+                let (key, detail) = match problem {
+                    Problem::Damaged { kept } => ("settings_damaged", kept.display().to_string()),
+                    Problem::Unreadable(error) => ("settings_error", error.to_string()),
+                };
+                let message = catalog.format(key, &[("detail", detail)]);
+                (Settings::default(), Some(message))
+            }
         };
         let mut controller = Controller::new(settings, settings_error);
         controller.modify_permanent(PermanentAction::Inspect, ctx);
@@ -739,7 +744,7 @@ impl eframe::App for Toolkit {
             return;
         }
         let event = (self.updater).show(&ctx, logo, &mut controller.settings.update);
-        // A file that could not be read stays as it is until the user changes something.
+        // A message about the settings stays until the user changes something.
         if event.is_some()
             && controller.settings_error.is_none()
             && let Err(detail) = controller.settings.save()
@@ -754,9 +759,9 @@ impl eframe::App for Toolkit {
 }
 
 fn main() -> eframe::Result {
-    eframe::run_native(
+    rust_bausteine::window::run(
         concat!("Subspace Toolkit ", env!("CARGO_PKG_VERSION")),
-        eframe::NativeOptions {
+        || eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
                 .with_icon(
                     eframe::icon_data::from_png_bytes(include_bytes!("../packaging/icon.png"))
@@ -764,7 +769,6 @@ fn main() -> eframe::Result {
                 )
                 .with_inner_size([480.0, 430.0])
                 .with_min_inner_size([440.0, 320.0]),
-            renderer: eframe::Renderer::Glow,
             ..Default::default()
         },
         Box::new(|cc| Ok(Box::new(Toolkit::new(&cc.egui_ctx)))),

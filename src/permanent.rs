@@ -1,7 +1,7 @@
 use crate::{
     game::{self, GameError},
     legacy,
-    settings::{Features, Settings, atomic_create, atomic_write},
+    settings::{Features, Settings, atomic_create},
 };
 use sha2::{Digest, Sha256};
 use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
@@ -212,7 +212,7 @@ fn save_config(
         &serde_json::json!({"schema":1,"zoom_limit":limit,"movement_speed":movement_speed,"resource_highlight":features.resource_highlight,"repeat_build":features.repeat_build,"move_buildings":features.move_buildings}),
     )
     .map_err(io)?;
-    atomic_write(&config_path(dir)?, &bytes).map_err(io)
+    rust_bausteine::settings::write(&config_path(dir)?, &bytes).map_err(io)
 }
 fn validate_camera(limit: f32, movement_speed: f32) -> Result<(), GameError> {
     if !limit.is_finite() || !(300.0..=1000.0).contains(&limit) {

@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   version:
-    uses: DcBexter/rust-bausteine/.github/workflows/rust-vorbereiten.yml@df42c77971927b582af11d0f4e2e8903138cc027 # v0.4.13
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-vorbereiten.yml@61fbc0928094a9fe193cd4692d352de335c3ebe1 # v0.4.15
     with:
       veroeffentlichen: ${{ inputs.veroeffentlichen }}
 
@@ -35,7 +35,7 @@ jobs:
       contents: write
       id-token: write # unterschreiben, woher jede Datei stammt
       attestations: write # und diesen Nachweis ablegen
-    uses: DcBexter/rust-bausteine/.github/workflows/rust-release.yml@df42c77971927b582af11d0f4e2e8903138cc027 # v0.4.13
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-release.yml@61fbc0928094a9fe193cd4692d352de335c3ebe1 # v0.4.15
     with:
       name: Subspace Toolkit
       tag: ${{ needs.version.outputs.tag }}
@@ -45,7 +45,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: DcBexter/rust-bausteine/.github/workflows/rust-aufraeumen.yml@df42c77971927b582af11d0f4e2e8903138cc027 # v0.4.13
+    uses: DcBexter/rust-bausteine/.github/workflows/rust-aufraeumen.yml@61fbc0928094a9fe193cd4692d352de335c3ebe1 # v0.4.15
     with:
       tag: ${{ needs.version.outputs.tag }}
     secrets:

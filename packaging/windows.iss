@@ -8,6 +8,10 @@
 #define Exe "subspace-toolkit.exe"
 #define OhneLizenz
 
+[Setup]
+; nur für das eigene Konto: Das Update tauscht den ganzen Ordner selbst, in C:\Program Files dürfte es das nicht
+PrivilegesRequiredOverridesAllowed=commandline
+
 #include "..\.gemeinsam\installer\basis.iss"
 
 [InstallDelete]

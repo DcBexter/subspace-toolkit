@@ -1,3 +1,16 @@
+## Neu in 0.3.5
+
+- Kleine Verbesserungen im Hintergrund
+
+## New in 0.3.5
+
+- Small improvements behind the scenes
+
+## Für Entwickler
+
+- rust-bausteine v0.4.19.
+- `zbus` 5.19.2 und `zvariant` 5.15.2 gegen RUSTSEC-2026-0740 und RUSTSEC-2026-0741, nur unter Linux gebaut.
+
 ## Neu in 0.3.4
 
 - **Gesperrte Ordner in Linux:** Verrät ein Ordner nur die Namen seiner Dateien, gilt er selbst als nicht lesbar. Bisher zählte jede Datei darin als eigener Ordner.

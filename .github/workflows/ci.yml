@@ -78,7 +78,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DcBexter/rust-bausteine
-          ref: 7d5c375a1f230c6f15e6af79390b0361b0cff96c # v0.4.17
+          ref: e8b6a562a060ea48365a408320751f432175b086 # v0.4.19
           path: .gemeinsam
           persist-credentials: false
       # After the cache, whose key would otherwise change with every version.
@@ -211,7 +211,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DcBexter/rust-bausteine
-          ref: 7d5c375a1f230c6f15e6af79390b0361b0cff96c # v0.4.17
+          ref: e8b6a562a060ea48365a408320751f432175b086 # v0.4.19
           path: .gemeinsam
           persist-credentials: false
       # Here because it runs only for pull requests, so another title needs no second build.
